@@ -1,0 +1,106 @@
+# Development history
+
+How Requirement Tree was built, in order (December 2026).
+
+## 1. Reading the proposal and deciding the shape
+
+The proposal describes a Java Swing + PostgreSQL application. This build was asked for in Kotlin with Compose for
+Desktop, with SQLite, a modern animated UI, a layered architecture, no code file over 400 lines, documentation in
+`docs/`, and a GitHub Actions workflow that publishes a working Windows MSI on every push.
+
+Decisions made up front:
+
+- **Layers**: domain (pure Kotlin, no UI or SQL) → data → services → UI, wired by hand in `AppContainer`.
+- **Honest data.** The app ships with a starter directory for five agencies, but government requirements change. Every
+  seeded service starts as *Not yet verified*, fees and processing times are left out, and administrators get a
+  verification queue with a 180-day review cycle. There are no default accounts; the first launch creates the
+  administrator.
+- **Graph algorithms written here** rather than pulled from a library, because they are the subject of the project.
+
+## 2. Domain model and dependency engine
+
+`User` and `Requirement` hierarchies, then `DirectedGraph`, `GraphAlgorithms` (BFS, Kahn layering, iterative DFS cycle
+search, path finding, would-create-cycle) and `DependencyAnalyzer`.
+
+Tests came with the engine. One early test expected 75% progress where the engine said 50%; the engine was right.
+Having document C means its own prerequisites A and B leave the plan, so the denominator shrinks. The test was corrected
+and the rule ("having a document ends its branch") became explicit in the analyzer and the docs.
+
+## 3. SQLite data layer
+
+`Database` wraps one JDBC connection behind a lock, with foreign keys on, WAL journaling and a busy timeout. `Schema`
+migrates with `PRAGMA user_version`. Each repository is an interface plus a SQLite implementation. The starter catalog
+is written with a small DSL (`CatalogSeeder`) so services read like a list of requirements, steps and sources.
+
+## 4. Services and the self-test
+
+Authentication (BCrypt for passwords and for recovery codes, temporary passwords that force a change, guards against
+deactivating yourself or the last administrator), catalog, folders, notifications, admin services, analytics and PDF
+reports (PDFBox with the app's fonts embedded).
+
+`SelfTest` was added so a *packaged* build can prove itself: it creates a real on-disk database, runs the whole applicant
+flow, writes a PDF and reopens the database. The service tests run the same check. 26 tests passing at this point.
+
+## 5. Design system
+
+The visual idea came from the paperwork itself: security-paper green-grey, navy ink, kraft folders, rubber stamps and
+guilloche rosettes. Palette, type (Source Serif 4 + Schibsted Grotesk, bundled under the OFL), motion tokens, the logo
+(a small dependency tree, defined once in `LogoGeometry` and shared with the icon generator) and the component set.
+
+Compose compile fixes along the way: `rotate` needed the drawscope import, and a helper couldn't be `inline` because it
+captured a lambda.
+
+## 6. Applicant screens and the tree
+
+Shell and sidebar, sign-in / register / recover / first-run setup, account, home with a "next up" spotlight, directory,
+service pages, folders with checklist, tree, guide and history tabs.
+
+The tree layout puts the application on the right and requirements in columns by longest path, ordered to reduce
+crossings. Nodes animate from their downstream neighbour, the tree grows right to left on open, and hover lights the
+chain a requirement depends on. A side effect inside composition (`if (hovered) onHover(true)`) was replaced with a
+`LaunchedEffect`.
+
+## 7. Administrator screens and charts
+
+Dashboard, services, the service editor, requirements (prerequisites, alternatives, impact, graph health),
+verification, users, activity and reports.
+
+Before the dashboard charts, the status colours were run through a palette validator. The original amber/red and
+blue/violet pairs were too close even for normal colour vision (ΔE about 10), so the status palette was re-stepped for
+both day and night until every pair cleared ΔE 15, and every status keeps an icon and a word so colour is never the only
+cue.
+
+## 8. Headless preview and visual review
+
+`./gradlew preview` renders every screen with `ImageComposeScene` against a throwaway database filled by `DemoData`
+(sample applicants and folders spread over two weeks), so the UI could be reviewed without a display. All 22 screens
+were inspected. What that found and fixed:
+
+- **A compiler bug.** The tree crashed with `ClassFormatError: Illegal method name "<anonymous>"`. Kotlin 2.1.0
+  generated an invalid method for a `return@key` inside Compose's `key {}`; restructuring the loop with plain
+  conditionals fixed it.
+- **The tree was unreadable**, scaled to about 60% to fit. It now opens at a readable size with the application in view
+  (drag or press fit for the rest), and cards grew so two-line names keep their status pill.
+- One word for one state: "Pending" became "Ready to start" everywhere.
+- Coloured body text (amber "Needs first", red counts) moved to text colours for contrast.
+- Category chips on the Requirements page wrapped into a column of letters; they now flow onto two lines.
+- "Showing 21 entrys": the plural helper learned -ies and -es.
+- The demo history ran three days into the future; it now starts earlier and checks it never passes today.
+- White text on light fills in night mode; filled buttons now switch to dark text.
+- The Ready stamp squeezed folder names; it moved beside the progress count.
+- An administrator's own row offered a deactivate switch that the service would refuse; it's gone.
+- `AppState` was created inside the window's composition and could be reset by recomposition; it's now created once.
+
+## 9. Packaging and CI
+
+`suggestRuntimeModules` added `java.instrument` to the trimmed runtime. `createDistributable` plus
+`RequirementTree --self-test` passed locally against the packaged runtime.
+
+The release workflow runs the tests, builds the MSI, **installs it on the Windows runner and runs the installed app's
+self-test**, and only then publishes the release. See [CI and releases](ci-and-releases.md).
+
+Schema migration was tightened so the `user_version` bump commits in the same transaction as the migration.
+
+## 10. Documentation and repository
+
+README, this folder, screenshots from the preview harness, and the public GitHub repository.
