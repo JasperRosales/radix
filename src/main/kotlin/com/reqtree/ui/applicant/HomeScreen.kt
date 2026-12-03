@@ -1,5 +1,6 @@
 package com.reqtree.ui.applicant
 
+import com.reqtree.ui.core.reveal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,7 +98,9 @@ fun HomeScreen(app: AppState) {
             AppButton("Find a service", { app.nav.root(Route.Directory) }, icon = Icons.Rounded.Search)
         }
         val spotlight = active.firstOrNull { it.nextUp.isNotEmpty() }
-        if (spotlight != null) Spotlight(spotlight, onDone = { vm.markDone(spotlight, it) }, onOpen = { app.nav.go(Route.Folder(spotlight.preparation.id)) })
+        if (spotlight != null) Box(Modifier.reveal(1)) {
+            Spotlight(spotlight, onDone = { vm.markDone(spotlight, it) }, onOpen = { app.nav.go(Route.Folder(spotlight.preparation.id)) })
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             Column(Modifier.weight(1.9f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -112,15 +115,17 @@ fun HomeScreen(app: AppState) {
                         }
                     }
                 } else {
-                    folders.filter { it.preparation.status != PreparationStatus.ARCHIVED }.take(6).chunked(2).forEach { pair ->
+                    folders.filter { it.preparation.status != PreparationStatus.ARCHIVED }.take(6).chunked(2).forEachIndexed { r, pair ->
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            pair.forEach { f -> FolderCard(f, { app.nav.go(Route.Folder(f.preparation.id)) }, Modifier.weight(1f)) }
+                            pair.forEachIndexed { c, f ->
+                                FolderCard(f, { app.nav.go(Route.Folder(f.preparation.id)) }, Modifier.weight(1f).reveal(3 + r * 2 + c))
+                            }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f).reveal(4), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SectionTitle("Start something new")
                 Panel(padding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
                     vm.popular.forEach { s ->

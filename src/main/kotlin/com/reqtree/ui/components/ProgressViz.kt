@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.reqtree.domain.engine.Progress
+import com.reqtree.ui.core.animateFromZero
 import com.reqtree.ui.theme.Motion
 import com.reqtree.ui.theme.P
 import com.reqtree.ui.theme.Type
@@ -33,9 +34,10 @@ import com.reqtree.ui.theme.Type
 @Composable
 fun ProgressRing(progress: Progress, modifier: Modifier = Modifier, size: Dp = 132.dp, stroke: Dp = 11.dp, caption: String = "done") {
     val total = progress.total.coerceAtLeast(1).toFloat()
-    val done by animateFloatAsState(progress.completed / total, tween(900, easing = Motion.Emphasized))
-    val verify by animateFloatAsState(progress.needsVerification / total, tween(900, easing = Motion.Emphasized))
-    val shown by animateIntAsState(progress.percent, tween(900, easing = Motion.Emphasized))
+    // Both arcs sweep in from the top when the ring appears; the number counts up with them.
+    val done = animateFromZero(progress.completed / total, 1300, 150)
+    val verify = animateFromZero(progress.needsVerification / total, 1300, 350)
+    val shown = animateFromZero(progress.percent.toFloat(), 1300, 150).toInt()
     val track = P.tint
     val doneColor = P.done
     val verifyColor = P.verify
@@ -67,7 +69,7 @@ fun StackedBar(progress: Progress, modifier: Modifier = Modifier, height: Dp = 8
         progress.pending to P.pending,
         progress.blocked + progress.deadEnds to P.blocked,
     )
-    val animated = parts.map { (n, _) -> animateFloatAsState(n / total, tween(700, easing = Motion.Emphasized)).value }
+    val animated = parts.mapIndexed { i, (n, _) -> animateFromZero(n / total, 1000, 120 + i * 90) }
     val track = P.tint
     Canvas(modifier.fillMaxWidth().height(height)) {
         val r = CornerRadius(this.size.height / 2)
@@ -85,7 +87,7 @@ fun StackedBar(progress: Progress, modifier: Modifier = Modifier, height: Dp = 8
 
 @Composable
 fun BigFigure(value: Int, label: String, modifier: Modifier = Modifier, style: TextStyle = Type.Figure) {
-    val shown by animateIntAsState(value, tween(800, easing = Motion.Emphasized))
+    val shown = animateFromZero(value.toFloat(), 1400, 100).toInt()
     Column(modifier) {
         Text(shown.toString(), style = style, color = P.ink)
         Text(label, style = Type.Small, color = P.muted)

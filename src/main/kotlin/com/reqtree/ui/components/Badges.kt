@@ -1,5 +1,11 @@
 package com.reqtree.ui.components
 
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.ReportProblem
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.Icons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -106,6 +112,28 @@ fun ValidityStamp(validity: Validity, verifiedAt: Long?, modifier: Modifier = Mo
     ) {
         Text(validity.label, style = Type.Tiny.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp), color = color)
         if (verifiedAt != null) Text(Format.date(verifiedAt), style = Type.Tiny.copy(fontSize = 10.sp), color = color.copy(alpha = 0.8f))
+    }
+}
+
+/**
+ * The quiet form of the information status, for lists: an icon in the status colour and the word in ink.
+ * The tilted [ValidityStamp] is kept for a service's own page, where it's the only one on screen.
+ */
+@Composable
+fun ValidityTag(validity: Validity, modifier: Modifier = Modifier) {
+    val (icon, color) = when (validity) {
+        Validity.VERIFIED -> Icons.Rounded.Verified to P.done
+        Validity.NEEDS_REVIEW -> Icons.Rounded.Schedule to P.pending
+        Validity.OUTDATED -> Icons.Rounded.ReportProblem to P.blocked
+        Validity.UNVERIFIED -> Icons.AutoMirrored.Rounded.HelpOutline to P.verify
+    }
+    Row(
+        modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.09f)).padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(icon, null, Modifier.size(13.dp), tint = color)
+        Text(validity.label, style = Type.Tiny, color = P.ink.copy(alpha = 0.82f), maxLines = 1)
     }
 }
 

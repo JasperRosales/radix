@@ -57,15 +57,57 @@ Sentence case everywhere, no all-caps labels.
 
 ## Motion
 
-`Motion.kt` defines one emphasized easing curve and three durations (160, 280, 520 ms). Motion answers something the
-person did, or shows them where to look:
+Motion is meant to feel like paper being set down on a desk: unhurried, settled, never bouncy except where something
+is earned. `ui/theme/Motion.kt` names the curves and `ui/core/Entrance.kt` holds the helpers built on them.
 
-- The requirement tree grows from the application outward when it opens, and branches fold back into a node when
-  collapsed. Hovering a node lights its whole chain and dims the rest.
-- The next thing to do breathes softly in the tree.
-- Screens slide in the direction you navigate; tabs underline-slide; lists animate items in and out.
-- Progress rings and bars fill to their value; chart bars grow from the baseline.
-- Buttons lift on hover and press in on click.
+| Curve | Shape | Used for |
+| --- | --- | --- |
+| Glide | fast start, long soft landing (0.16, 1, 0.3, 1) | almost everything arriving |
+| Silk | symmetrical ease-in-out (0.65, 0, 0.35, 1) | things drawing themselves, things leaving |
+| Bloom | a small overshoot (0.34, 1.56, 0.64, 1) | the splash medallion only |
+
+Durations run 160, 280, 520 and 900 ms; list staggers step 55 ms and stop after ten items, so a long list never makes
+anyone wait.
+
+### Splash
+
+The window opens on navy while the database is prepared off the UI thread (`Main.kt`). Over about 2.7 seconds:
+
+1. Fine guilloche waves fade into the background and a teal glow rises behind the centre.
+2. A security-paper rosette inks itself in and starts a very slow turn.
+3. A navy seal with kraft rims settles into the middle (the one Bloom moment).
+4. The logo's tree draws itself on the seal: each branch traces from its parent, each node blooms with a halo.
+5. "Requirement Tree" arrives with its letter spacing tightening from wide to normal; the tagline follows.
+
+A kraft hairline at the bottom tracks the sequence. If the database is still busy at the end, the splash waits and
+says "Opening your records…"; once it's ready a click skips the rest. It then lifts away (fade with a slight scale up)
+as the sign-in screen comes forward. `Splash.kt` drives all of it from one clock read in the draw phase, so it runs
+without recomposing.
+
+### Arrivals
+
+- **Sign-in:** the rosettes ink in and turn once every four minutes; logo, name, description and the sample chain
+  arrive in sequence, the chain link by link.
+- **After sign-in:** the sign-in screen dissolves and scales slightly forward; the sidebar slides in from the left.
+- **Pages:** each page rises a few pixels, fades and settles from 98.8% scale; the old page fades quickly so the two
+  never compete. The header lands first, its actions a beat later, then the content in a short stagger
+  (`Modifier.reveal(index)`).
+- **Figures:** numbers count up, progress rings sweep both arcs, stacked bars fill segment by segment, chart columns
+  rise left to right. Compose's `animate*AsState` starts at its target on first show, so these use
+  `animateFromZero`, which always starts from nothing.
+
+### Responses
+
+- **Checking an item:** the circle fills from the centre, the tick draws itself in one stroke and a soft ring ripples
+  outward (`InkCheck`). Unchecking reverses it quickly. Nothing ripples when a page first shows existing ticks.
+- **Hover:** service cards lift with a deepening shadow (`hoverLift`); folder cards rise and their edge warms.
+- **Toasts** slide in from the right and, when dismissed or timed out, slide away and close the gap they leave.
+- **Dialogs** rise and grow into place over a dimming backdrop.
+- **The tree** grows from the application outward when it opens, branches fold back into a node when collapsed,
+  hovering lights a whole chain, and the next thing to do breathes softly.
+
+Panels are drawn as sheets: an even, soft ambient shadow and a faint edge instead of a hard outline. In lists, the
+information status is a quiet tag (icon and word); the tilted stamp is kept for a service's own page.
 
 ## Charts
 

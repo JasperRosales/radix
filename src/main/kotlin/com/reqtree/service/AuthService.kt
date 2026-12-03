@@ -13,18 +13,30 @@ data class Registration(val user: User, val recoveryCode: String)
  * Sign-in, registration and password recovery. There is no email server, so recovery uses
  * a one-time recovery code given at registration, or a temporary password from an administrator.
  */
+/** The administrator account every new installation starts with. Change its password from Account after signing in. */
+object DefaultAdministrator {
+    const val USERNAME = "Admin1101"
+    const val PASSWORD = "Admin010101"
+    const val EMAIL = "admin@gmail.com"
+    const val FULL_NAME = "Administrator"
+}
+
 class AuthService(
     private val users: UserRepository,
     private val activity: ActivityRepository,
     private val hasher: PasswordHasher,
     private val clock: Clock,
 ) {
-    fun needsSetup(): Boolean = users.count(Role.ADMINISTRATOR) == 0
-
-    /** First launch: creates the first administrator. Refused once one exists. */
-    fun createFirstAdministrator(fullName: String, username: String, password: String, confirm: String): Registration {
-        if (!needsSetup()) fail("An administrator already exists. Sign in instead.")
-        return create(fullName, username, null, password, confirm, Role.ADMINISTRATOR, "SETUP")
+    /**
+     * Creates the built-in administrator when the database has no administrator at all (a new
+     * installation). Returns true if it was created. Existing administrators are never touched.
+     */
+    fun ensureDefaultAdministrator(): Boolean {
+        if (users.count(Role.ADMINISTRATOR) > 0 || users.byUsername(DefaultAdministrator.USERNAME) != null) return false
+        val a = DefaultAdministrator
+        val id = users.create(a.USERNAME, a.FULL_NAME, a.EMAIL, Role.ADMINISTRATOR, hasher.hash(a.PASSWORD), null, false, clock.now())
+        activity.log(id, a.USERNAME, "SETUP", "Created the built-in administrator account", clock.now())
+        return true
     }
 
     fun register(fullName: String, username: String, email: String?, password: String, confirm: String): Registration =

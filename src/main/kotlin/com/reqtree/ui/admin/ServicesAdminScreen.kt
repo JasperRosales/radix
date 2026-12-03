@@ -38,6 +38,7 @@ import com.reqtree.ui.components.Panel
 import com.reqtree.ui.components.TextInput
 import com.reqtree.ui.components.Toggle
 import com.reqtree.ui.components.ValidityStamp
+import com.reqtree.ui.components.ValidityTag
 import com.reqtree.ui.core.AppState
 import com.reqtree.ui.core.Format
 import com.reqtree.ui.core.Route
@@ -95,7 +96,7 @@ fun ServicesAdminScreen(app: AppState) {
                             Text("${s.agency.code} · ${Format.plural(s.requirementCount, "requirement")} · ${Format.plural(s.folderCount, "folder")} · updated ${Format.relative(s.service.updatedAt)}",
                                 style = Type.Small, color = P.muted)
                         }
-                        ValidityStamp(s.service.effectiveValidity(now), s.service.lastVerifiedAt)
+                        ValidityTag(s.service.effectiveValidity(now))
                         Row {
                             IconAction(Icons.Outlined.Visibility, "See it as applicants do", { app.nav.go(Route.ServiceInfo(s.service.id)) })
                             IconAction(Icons.Outlined.Edit, "Edit", { app.nav.go(Route.EditService(s.service.id)) })

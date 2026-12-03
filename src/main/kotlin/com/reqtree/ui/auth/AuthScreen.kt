@@ -1,8 +1,15 @@
 package com.reqtree.ui.auth
 
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import com.reqtree.ui.core.reveal
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -56,7 +63,7 @@ fun AuthScreen(app: AppState) {
         Row(Modifier.fillMaxSize()) {
             Hero(Modifier.weight(0.54f).fillMaxHeight())
             Box(Modifier.weight(0.46f).fillMaxHeight().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
-                Column(Modifier.padding(48.dp).widthIn(max = 400.dp).fillMaxWidth()) {
+                Column(Modifier.padding(48.dp).widthIn(max = 400.dp).fillMaxWidth().reveal(3, 20.dp, 900)) {
                     AnimatedContent(vm.mode, transitionSpec = { fadeIn(Motion.enter()) togetherWith fadeOut(Motion.exit()) }) { mode ->
                         AuthForm(vm, mode)
                     }
@@ -67,32 +74,40 @@ fun AuthScreen(app: AppState) {
     }
 }
 
-/** The navy cover with a security-paper rosette drawing itself in. */
+/**
+ * The navy cover. Two security-paper rosettes ink themselves in and then turn very slowly; the words
+ * arrive one after another, ending with a real chain of requirements linking up.
+ */
 @Composable
 private fun Hero(modifier: Modifier) {
     val draw = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { draw.animateTo(1f, tween(2600, easing = FastOutSlowInEasing)) }
-    Box(modifier.background(P.rail)) {
+    LaunchedEffect(Unit) { draw.animateTo(1f, tween(2800, easing = Motion.Silk)) }
+    val turn = rememberInfiniteTransition()
+    val spin by turn.animateFloat(0f, 360f, infiniteRepeatable(tween(240_000, easing = LinearEasing)))
+    Box(modifier.background(P.rail).clipToBounds()) {
         GuillocheRosette(
-            Color(0xFF5BBFB2), Modifier.size(640.dp).align(Alignment.BottomEnd).offset(x = 200.dp, y = 180.dp),
-            progress = draw.value,
+            Color(0xFF5BBFB2), Modifier.size(620.dp).align(Alignment.BottomEnd).offset(x = 250.dp, y = 210.dp).graphicsLayer { rotationZ = spin },
+            progress = { draw.value },
         )
-        GuillocheRosette(Color(0xFFD9AE72), Modifier.size(220.dp).align(Alignment.TopEnd).offset(x = 60.dp, y = (-50).dp), progress = draw.value)
+        GuillocheRosette(
+            Color(0xFFD9AE72), Modifier.size(230.dp).align(Alignment.TopEnd).offset(x = 90.dp, y = (-80).dp).graphicsLayer { rotationZ = -spin * 1.5f },
+            progress = { draw.value },
+        )
         Column(Modifier.padding(56.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            LogoMark(52)
+            LogoMark(52, Modifier.reveal(0, 10.dp))
             Spacer(Modifier.height(24.dp))
-            Text("Requirement Tree", style = Type.Display, color = P.railInk)
+            Text("Requirement Tree", Modifier.reveal(1, 18.dp, 1000), style = Type.Display, color = P.railInk)
             Text(
                 "Philippine government requirements, untangled. See which documents a service asks for, " +
                     "what to get first, and what you can use instead.",
-                Modifier.widthIn(max = 470.dp), style = Type.Body.copy(fontSize = 16.sp, lineHeight = 25.sp), color = P.railMuted,
+                Modifier.widthIn(max = 470.dp).reveal(2, 14.dp, 1000), style = Type.Body.copy(fontSize = 16.sp, lineHeight = 25.sp), color = P.railMuted,
             )
             Spacer(Modifier.height(10.dp))
             SamplePath()
             Spacer(Modifier.weight(1f))
             Text(
                 "For preparing your documents only. It doesn't submit applications. Always confirm requirements with the agency.",
-                Modifier.widthIn(max = 420.dp), style = Type.Small, color = P.railMuted.copy(alpha = 0.8f),
+                Modifier.widthIn(max = 340.dp).reveal(9, 6.dp), style = Type.Small, color = P.railMuted.copy(alpha = 0.8f),
             )
         }
     }
@@ -105,14 +120,15 @@ private fun SamplePath() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         steps.forEachIndexed { i, (label, color) ->
             Row(
-                Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 12.dp, vertical = 7.dp),
+                Modifier.reveal(4 + i * 2, 8.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f))
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(color))
                 Text(label, style = Type.SmallStrong, color = P.railInk)
             }
-            if (i < steps.lastIndex) Text("  then  ", style = Type.Tiny, color = P.railMuted)
+            if (i < steps.lastIndex) Text("  then  ", Modifier.reveal(5 + i * 2, 0.dp), style = Type.Tiny, color = P.railMuted)
         }
     }
 }

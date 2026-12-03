@@ -1,5 +1,7 @@
 package com.reqtree.ui.applicant
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.reqtree.ui.core.reveal
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -39,6 +41,7 @@ import com.reqtree.domain.engine.Analysis
 import com.reqtree.domain.engine.NodeStatus
 import com.reqtree.domain.engine.PlanNode
 import com.reqtree.domain.model.ItemState
+import com.reqtree.ui.components.InkCheck
 import com.reqtree.ui.components.CategoryTag
 import com.reqtree.ui.components.IconAction
 import com.reqtree.ui.components.StatusPill
@@ -71,8 +74,9 @@ fun PlanList(analysis: Analysis, onToggle: (PlanNode) -> Unit, onDetails: (PlanN
         if (skipped.isNotEmpty()) { add(PlanRow.Skipped); skipped.forEach { add(PlanRow.Item(it)) } }
     }
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-        items(rows, key = { it.key }) { row ->
-            Box(Modifier.animateItem()) {
+        itemsIndexed(rows, key = { _, r -> r.key }) { i, row ->
+            // The first screenful arrives in sequence; rows keep their place when the plan changes.
+            Box(Modifier.animateItem().then(if (i < 14) Modifier.reveal(i, 12.dp) else Modifier)) {
                 when (row) {
                     is PlanRow.Stage -> Row(Modifier.padding(top = if (row.number == 1) 0.dp else 14.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -129,10 +133,7 @@ private fun PlanItem(node: PlanNode, analysis: Analysis, onToggle: (PlanNode) ->
 private fun CheckButton(node: PlanNode, onToggle: (PlanNode) -> Unit) {
     val look = node.status.look()
     val filled = node.status in setOf(NodeStatus.COMPLETED, NodeStatus.NEEDS_VERIFICATION, NodeStatus.SUBSTITUTED)
-    val bg by animateColorAsState(if (filled) look.color else P.sheet, Motion.enter())
-    val pop by animateFloatAsState(if (filled) 1f else 0.6f, Motion.settle())
     val icon = when (node.status) {
-        NodeStatus.COMPLETED -> Icons.Rounded.Check
         NodeStatus.NEEDS_VERIFICATION -> Icons.Rounded.QuestionMark
         NodeStatus.SUBSTITUTED -> Icons.Rounded.SwapHoriz
         NodeStatus.BLOCKED -> Icons.Rounded.Lock
@@ -140,11 +141,5 @@ private fun CheckButton(node: PlanNode, onToggle: (PlanNode) -> Unit) {
         else -> null
     }
     val canToggle = ItemState.COMPLETED in node.allowedStates && node.status != NodeStatus.NOT_APPLICABLE && node.status != NodeStatus.SUBSTITUTED
-    Box(
-        Modifier.size(30.dp).clip(CircleShape).background(bg).border(1.6.dp, look.color, CircleShape)
-            .clickable(enabled = canToggle) { onToggle(node) }.pointerHoverIcon(if (canToggle) PointerIcon.Hand else PointerIcon.Default),
-        contentAlignment = Alignment.Center,
-    ) {
-        icon?.let { Icon(it, null, Modifier.size(17.dp).scale(if (filled) pop else 1f), tint = if (filled) P.sheet else look.color) }
-    }
+    InkCheck(filled, node.status == NodeStatus.COMPLETED, look.color, icon, canToggle, { onToggle(node) })
 }

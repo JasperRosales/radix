@@ -1,5 +1,9 @@
 package com.reqtree.ui.applicant
 
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import com.reqtree.ui.components.ValidityTag
+import com.reqtree.ui.core.hoverLift
+import com.reqtree.ui.core.reveal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,8 +105,8 @@ fun DirectoryScreen(app: AppState) {
                 }
             }
         }
-        items(shown, key = { it.service.id }) { s ->
-            Panel(Modifier.animateItem(), padding = PaddingValues(6.dp)) {
+        itemsIndexed(shown, key = { _, s -> s.service.id }) { i, s ->
+            Panel(Modifier.animateItem().reveal(2 + i).hoverLift(), padding = PaddingValues(6.dp)) {
                 HoverRow({ app.nav.go(Route.ServiceInfo(s.service.id)) }, padding = PaddingValues(14.dp)) {
                     AgencySeal(s.agency, 48)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -111,7 +115,7 @@ fun DirectoryScreen(app: AppState) {
                         Text("${Format.plural(s.requirementCount, "requirement")} · ${s.service.channel.label} · ${s.agency.name}",
                             style = Type.Tiny, color = P.faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    ValidityStamp(s.service.effectiveValidity(now), null, Modifier.padding(end = 4.dp))
+                    ValidityTag(s.service.effectiveValidity(now), Modifier.padding(end = 4.dp))
                 }
             }
         }

@@ -13,7 +13,7 @@ only change Markdown or `docs/` are skipped.
    `java.instrument`, `java.naming`, `java.management`), so users don't install Java.
 4. **Install it and test the installed app.** `msiexec /i … /qn` installs the MSI for the runner's user, then the
    workflow runs the installed `RequirementTree.exe --self-test <file>` and waits for it. The self-test creates a SQLite
-   database on disk, runs the migrations and seed, creates an administrator, registers and signs in an applicant, starts
+   database on disk, runs the migrations and seed, signs in as the built-in administrator, registers and signs in an applicant, starts
    a UMID folder, checks the dependency engine's stages and blocked items, saves progress, checks the history, writes a
    PDF, closes the database and reopens it to confirm the data survived. The release is only published if the file ends
    with `SELF-TEST PASSED`.

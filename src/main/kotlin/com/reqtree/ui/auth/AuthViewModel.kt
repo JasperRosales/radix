@@ -8,13 +8,13 @@ import com.reqtree.ui.core.AppState
 import com.reqtree.ui.core.ViewModel
 import com.reqtree.ui.core.userMessage
 
-enum class AuthMode { SIGN_IN, REGISTER, RECOVER, SETUP }
+enum class AuthMode { SIGN_IN, REGISTER, RECOVER }
 
 /** A recovery code to show once, and who to sign in after it's acknowledged. */
 data class IssuedCode(val code: String, val signIn: User?, val title: String)
 
 class AuthViewModel(app: AppState) : ViewModel(app) {
-    var mode by mutableStateOf(if (app.needsSetup) AuthMode.SETUP else AuthMode.SIGN_IN)
+    var mode by mutableStateOf(AuthMode.SIGN_IN)
         private set
     var fullName by mutableStateOf("")
     var username by mutableStateOf("")
@@ -48,8 +48,6 @@ class AuthViewModel(app: AppState) : ViewModel(app) {
                     AuthMode.SIGN_IN -> Result.SignedIn(auth.login(username, password))
                     AuthMode.REGISTER -> auth.register(fullName, username, email, password, confirm)
                         .let { Result.Issued(IssuedCode(it.recoveryCode, it.user, "Welcome, ${it.user.firstName}")) }
-                    AuthMode.SETUP -> auth.createFirstAdministrator(fullName, username, password, confirm)
-                        .let { Result.Issued(IssuedCode(it.recoveryCode, it.user, "Your administrator account is ready")) }
                     AuthMode.RECOVER -> auth.recover(username, code, password, confirm)
                         .let { Result.Issued(IssuedCode(it, null, "Password changed")) }
                 }

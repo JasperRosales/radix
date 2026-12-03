@@ -3,8 +3,10 @@ package com.reqtree.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.reqtree.ui.account.AccountScreen
@@ -45,7 +51,10 @@ fun App(app: AppState) {
         Box(Modifier.fillMaxSize().background(P.paper)) {
             AnimatedContent(
                 targetState = app.user == null,
-                transitionSpec = { fadeIn(Motion.enter(Motion.LONG)) togetherWith fadeOut(Motion.exit()) },
+                transitionSpec = {
+                    fadeIn(Motion.glide(Motion.GRAND, 120)) togetherWith
+                        (fadeOut(Motion.glide(420, easing = Motion.Silk)) + scaleOut(Motion.glide(700), targetScale = 1.03f))
+                },
             ) { signedOut -> if (signedOut) AuthScreen(app) else Shell(app) }
             ToastHost(app.toasts, Modifier.align(Alignment.BottomEnd))
         }
@@ -55,8 +64,14 @@ fun App(app: AppState) {
 @Composable
 private fun Shell(app: AppState) {
     val user = app.user ?: return
+    // Arrival after sign-in: the rail slides in from the left edge, then the page settles beside it.
+    val arrive = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { arrive.animateTo(1f, Motion.glide(1000)) }
     Row(Modifier.fillMaxSize()) {
-        Sidebar(app, Modifier.fillMaxHeight())
+        Sidebar(app, Modifier.fillMaxHeight().graphicsLayer {
+            translationX = -(1f - arrive.value) * 90.dp.toPx()
+            alpha = 0.3f + 0.7f * arrive.value
+        })
         Box(Modifier.weight(1f).fillMaxHeight()) {
             if (user.mustChangePassword) {
                 ForcePasswordChange(app)
@@ -65,9 +80,11 @@ private fun Shell(app: AppState) {
                     targetState = app.nav.current,
                     contentKey = { it.contentKey() },
                     transitionSpec = {
+                        // Pages rise softly into place (or drop back when going back) while the old one dissolves.
                         val dir = if (app.nav.forward) 1 else -1
-                        (fadeIn(Motion.enter()) + slideInHorizontally(Motion.enter()) { dir * it / 14 }) togetherWith
-                            (fadeOut(Motion.exit()) + slideOutHorizontally(Motion.exit()) { -dir * it / 20 })
+                        (fadeIn(Motion.glide(560, 90)) + slideInVertically(Motion.glide(760, 60)) { dir * it / 36 } +
+                            scaleIn(Motion.glide(760, 60), initialScale = 0.988f)) togetherWith
+                            (fadeOut(Motion.exit(180)) + scaleOut(Motion.exit(220), targetScale = 0.996f))
                     },
                 ) { route -> Screen(route, app) }
             }

@@ -1,5 +1,7 @@
 package com.reqtree.ui.applicant
 
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import com.reqtree.ui.core.reveal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +68,8 @@ fun FoldersScreen(app: AppState) {
                 }, "Folders move here on their own as you mark requirements done.")
             }
         }
-        items(shown, key = { it.preparation.id }) { f -> FolderCard(f, { app.nav.go(Route.Folder(f.preparation.id)) }, Modifier.animateItem()) }
+        itemsIndexed(shown, key = { _, f -> f.preparation.id }) { i, f ->
+            FolderCard(f, { app.nav.go(Route.Folder(f.preparation.id)) }, Modifier.animateItem().reveal(2 + i))
+        }
     }
 }

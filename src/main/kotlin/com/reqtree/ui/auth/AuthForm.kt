@@ -29,13 +29,12 @@ fun AuthForm(vm: AuthViewModel, mode: AuthMode) {
             AuthMode.SIGN_IN -> "Sign in" to "Pick up where you left off."
             AuthMode.REGISTER -> "Create your account" to "Save folders, track what you've prepared and get reminders."
             AuthMode.RECOVER -> "Reset your password" to "Use the recovery code you saved when you signed up."
-            AuthMode.SETUP -> "Set up Requirement Tree" to "This is the first launch. Create the administrator account that manages the service directory."
         }
         Text(title, style = Type.H1, color = P.ink)
         Text(lead, style = Type.Body, color = P.muted)
         vm.error?.let { Callout(Icons.Outlined.Lock, P.blocked, P.blockedWash, it) }
 
-        if (mode == AuthMode.REGISTER || mode == AuthMode.SETUP) {
+        if (mode == AuthMode.REGISTER) {
             TextInput(vm.fullName, { vm.fullName = it }, "Full name", placeholder = "Juan Dela Cruz", leading = Icons.Outlined.Badge)
         }
         TextInput(vm.username, { vm.username = it }, "Username", placeholder = "juandc", leading = Icons.Outlined.Person,
@@ -59,7 +58,6 @@ fun AuthForm(vm: AuthViewModel, mode: AuthMode) {
                 AuthMode.SIGN_IN -> "Sign in"
                 AuthMode.REGISTER -> "Create account"
                 AuthMode.RECOVER -> "Set new password"
-                AuthMode.SETUP -> "Create administrator"
             },
             vm::submit, Modifier.fillMaxWidth(), busy = vm.busy,
         )
@@ -76,10 +74,6 @@ fun AuthForm(vm: AuthViewModel, mode: AuthMode) {
                 Text(if (mode == AuthMode.REGISTER) "Already registered? " else "Remembered it? ", style = Type.Small, color = P.muted)
                 LinkText("Sign in", { vm.switch(AuthMode.SIGN_IN) })
             }
-            AuthMode.SETUP -> Text(
-                "Applicants create their own accounts from the sign-in screen. Lost recovery codes can only be replaced by an administrator.",
-                style = Type.Small, color = P.muted,
-            )
         }
     }
 }

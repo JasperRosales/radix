@@ -1,5 +1,7 @@
 package com.reqtree.ui.components
 
+import androidx.compose.ui.draw.shadow
+import com.reqtree.ui.core.reveal
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,8 +52,14 @@ fun Panel(
     color: Color = P.sheet,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // Paper on a desk: a whisper of shadow and a soft edge rather than a hard outline.
+    val shape = RoundedCornerShape(18.dp)
+    val shadow = if (P.dark) Color.Black.copy(alpha = 0.6f) else P.ink.copy(alpha = 0.16f)
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(color).border(1.dp, P.line, RoundedCornerShape(16.dp)).padding(padding),
+        modifier
+            .shadow(4.dp, shape, clip = false, ambientColor = shadow, spotColor = Color.Transparent)
+            .clip(shape).background(color).border(1.dp, P.line.copy(alpha = if (P.dark) 0.8f else 0.55f), shape)
+            .padding(padding),
         content = content,
     )
 }
@@ -123,7 +131,7 @@ fun PageHeader(
     Column(modifier.fillMaxWidth()) {
         if (onBack != null) {
             Row(
-                Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onBack).pointerHoverIcon(PointerIcon.Hand)
+                Modifier.reveal(0, 8.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onBack).pointerHoverIcon(PointerIcon.Hand)
                     .padding(vertical = 4.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -134,11 +142,11 @@ fun PageHeader(
             Box(Modifier.height(8.dp))
         }
         Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f).reveal(0, 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title, style = Type.H1, color = P.ink)
                 subtitle?.let { Text(it, style = Type.Body, color = P.muted) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
+            Row(Modifier.reveal(2, 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
         }
     }
 }

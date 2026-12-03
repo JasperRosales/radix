@@ -58,4 +58,6 @@ alternatives, and fourteen services with steps and official source links, writte
 `data/seed`. Every seeded service starts as **Not yet verified**, and no fees or processing times are included: those
 change, and an administrator should confirm them with the agency before adding them.
 
-There are no seeded accounts. The first launch asks for an administrator.
+When a database has no administrator (a new installation), `AuthService.ensureDefaultAdministrator` creates the
+built-in one: `Admin1101` / `Admin010101`, admin@gmail.com, stored like any other account (BCrypt hash). It never
+touches a database that already has an administrator. No applicant accounts are seeded.

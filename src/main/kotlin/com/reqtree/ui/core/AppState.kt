@@ -39,14 +39,11 @@ class AppState(val container: AppContainer) {
     /** Bumped after changes that other screens should pick up (new notifications, edits). */
     var revision by mutableStateOf(0)
         private set
-    var needsSetup by mutableStateOf(container.auth.needsSetup())
-        private set
     val nav = Navigator(Route.Home)
     val toasts = Toaster()
 
     fun signIn(signedIn: User) {
         user = signedIn
-        needsSetup = false
         nav.root(homeOf(signedIn))
         if (signedIn is Applicant) runCatching { container.notifications.sweep(signedIn) }
         refreshUnread()

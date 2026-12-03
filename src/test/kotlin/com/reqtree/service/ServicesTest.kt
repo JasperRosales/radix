@@ -10,6 +10,7 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -17,7 +18,7 @@ import kotlin.test.assertTrue
 class ServicesTest {
     private val clock = MutableClock(1_780_000_000_000)
     private val app = AppContainer.inMemory(clock, exports = Files.createTempDirectory("rt").toFile())
-    private val admin = app.auth.createFirstAdministrator("Ana Admin", "admin", "admin1234", "admin1234").user
+    private val admin = app.auth.login(DefaultAdministrator.USERNAME, DefaultAdministrator.PASSWORD)
     private val juan = app.auth.register("Juan Dela Cruz", "juan", "juan@example.com", "password123", "password123")
 
     private fun req(name: String) = app.catalog.requirements().values.first { it.name == name }
@@ -35,7 +36,9 @@ class ServicesTest {
         app.auth.setActive(admin, juan.user.id, false)
         assertFailsWith<ActionError> { app.auth.login("juan", "password123") }
         assertFailsWith<ActionError> { app.auth.setActive(admin, admin.id, false) }
-        assertFailsWith<ActionError> { app.auth.createFirstAdministrator("X", "x2", "abc12345", "abc12345") }
+        assertFalse(app.auth.ensureDefaultAdministrator(), "the built-in administrator is created only once")
+        assertEquals(DefaultAdministrator.EMAIL, admin.email)
+        assertEquals(Role.ADMINISTRATOR, admin.role)
     }
 
     @Test fun `recovery code resets the password once`() {

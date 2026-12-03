@@ -42,6 +42,7 @@ import com.reqtree.ui.components.Panel
 import com.reqtree.ui.components.SectionTitle
 import com.reqtree.ui.components.TextInput
 import com.reqtree.ui.components.ValidityStamp
+import com.reqtree.ui.components.ValidityTag
 import com.reqtree.ui.core.AppState
 import com.reqtree.ui.core.Format
 import com.reqtree.ui.core.Route
@@ -97,7 +98,7 @@ fun VerificationScreen(app: AppState) {
                                 Text(s.name, style = Type.SmallStrong, color = P.ink, maxLines = 2)
                                 Text(s.lastVerifiedAt?.let { "Checked ${Format.relative(it)}" } ?: "Never checked", style = Type.Tiny, color = P.muted)
                             }
-                            ValidityStamp(s.effectiveValidity(now), null, tilt = 0f)
+                            ValidityTag(s.effectiveValidity(now))
                         }
                     }
                 }

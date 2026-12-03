@@ -1,6 +1,7 @@
 package com.reqtree.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -66,26 +67,37 @@ object Guilloche {
 
 /** A guilloche rosette that draws itself on as [progress] goes from 0 to 1. */
 @Composable
-fun GuillocheRosette(color: Color, modifier: Modifier = Modifier, progress: Float = 1f, rotation: Float = 0f) {
+fun GuillocheRosette(color: Color, modifier: Modifier = Modifier, progress: Float = 1f, rotation: Float = 0f) =
+    GuillocheRosette(color, modifier, { progress }, rotation)
+
+/** Lambda form: reading [progress] only redraws, so an animation driving it costs no recomposition. */
+@Composable
+fun GuillocheRosette(color: Color, modifier: Modifier = Modifier, progress: () -> Float, rotation: Float = 0f) {
     val measure = remember { PathMeasure() }
     val segment = remember { Path() }
-    Canvas(modifier) {
-        val paths = Guilloche.rosette(center, size.minDimension / 2)
-        val stroke = Stroke(width = 0.7f)
-        rotateAround(rotation) {
-            paths.forEachIndexed { i, path ->
-                val alpha = if (i % 3 == 0) 0.55f else 0.32f
-                if (progress >= 1f) {
-                    drawPath(path, color.copy(alpha = alpha), style = stroke)
-                } else if (progress > 0f) {
-                    measure.setPath(path, false)
-                    segment.reset()
-                    measure.getSegment(0f, measure.length * progress, segment, true)
-                    drawPath(segment, color.copy(alpha = alpha), style = stroke)
+    Spacer(
+        modifier.drawWithCache {
+            // Thousands of points: build them once per size, not every frame.
+            val paths = Guilloche.rosette(Offset(size.width / 2, size.height / 2), size.minDimension / 2)
+            val stroke = Stroke(width = 0.7f)
+            onDrawBehind {
+                val p = progress()
+                rotateAround(rotation) {
+                    paths.forEachIndexed { i, path ->
+                        val alpha = if (i % 3 == 0) 0.55f else 0.32f
+                        if (p >= 1f) {
+                            drawPath(path, color.copy(alpha = alpha), style = stroke)
+                        } else if (p > 0f) {
+                            measure.setPath(path, false)
+                            segment.reset()
+                            measure.getSegment(0f, measure.length * p, segment, true)
+                            drawPath(segment, color.copy(alpha = alpha), style = stroke)
+                        }
+                    }
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 private fun DrawScope.rotateAround(degrees: Float, block: DrawScope.() -> Unit) {

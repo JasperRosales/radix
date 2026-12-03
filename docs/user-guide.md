@@ -2,12 +2,15 @@
 
 ## First launch
 
-The first time the app opens on a computer it asks for an **administrator account** (name, username, password). There
-are no default credentials. You get a **recovery code** (format `XXXX-XXXX-XXXX`): keep it somewhere safe, it's the only
-way to reset a forgotten password without another administrator.
+The app opens with a short splash (click to skip once it's ready) while it prepares its database.
 
-Applicants create their own accounts from the sign-in screen and get their own recovery code. Passwords need at least
-8 characters with letters and digits.
+Every new installation has one administrator account: username **Admin1101**, password **Admin010101**, email
+admin@gmail.com. Sign in with it, then open **Account** to change the password and to create a recovery code (the
+built-in account doesn't have one until you do). From **Users** you can create more administrators.
+
+Applicants create their own accounts from the sign-in screen and get a **recovery code** (format `XXXX-XXXX-XXXX`):
+keep it somewhere safe, it's the only way to reset a forgotten password without an administrator. Passwords need at
+least 8 characters with letters and digits.
 
 ## Applicants
 

@@ -1,5 +1,6 @@
 package com.reqtree.ui.admin
 
+import com.reqtree.ui.core.reveal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,7 +84,7 @@ fun DashboardScreen(app: AppState) {
                 AppButton("Send announcement", { vm.announcing = true }, kind = ButtonKind.SECONDARY, icon = Icons.Rounded.Campaign)
                 AppButton("Review sources", { app.nav.root(Route.Verification) })
             }
-            Panel(Modifier.fillMaxWidth().height(IntrinsicSize.Min), padding = PaddingValues(horizontal = 28.dp, vertical = 22.dp)) {
+            Panel(Modifier.reveal(1).fillMaxWidth().height(IntrinsicSize.Min), padding = PaddingValues(horizontal = 28.dp, vertical = 22.dp)) {
                 Row(Modifier.fillMaxWidth()) {
                     listOf(
                         s.services to "services in the directory",
@@ -97,13 +98,13 @@ fun DashboardScreen(app: AppState) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Panel(Modifier.weight(1.5f)) {
+                Panel(Modifier.weight(1.5f).reveal(2)) {
                     SectionTitle("Checklist updates, last 14 days")
                     Text("Each bar is one day of applicants marking requirements. Average folder progress: ${s.averageProgress}%.",
                         Modifier.padding(top = 4.dp, bottom = 16.dp), style = Type.Small, color = P.muted)
                     DayColumns(s.days, { it.updates }, "update")
                 }
-                Panel(Modifier.weight(1f)) {
+                Panel(Modifier.weight(1f).reveal(3)) {
                     SectionTitle("Information status") { LinkText("Open queue", { app.nav.root(Route.Verification) }) }
                     Text(if (s.needsAttention == 0) "Every service was checked recently." else "${Format.plural(s.needsAttention, "service")} to check against official sources.",
                         Modifier.padding(top = 4.dp, bottom = 16.dp), style = Type.Small, color = P.muted)
@@ -118,7 +119,7 @@ fun DashboardScreen(app: AppState) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Panel(Modifier.weight(1.2f)) {
+                Panel(Modifier.weight(1.2f).reveal(4)) {
                     SectionTitle("Folders by service")
                     Box(Modifier.padding(top = 16.dp)) {
                         if (s.foldersByService.isEmpty()) Text("No folders yet. They appear here as applicants start preparing.", style = Type.Small, color = P.muted)
@@ -127,7 +128,7 @@ fun DashboardScreen(app: AppState) {
                         }
                     }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.weight(1f).reveal(5), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     Panel(Modifier.fillMaxWidth()) {
                         SectionTitle("Common bottlenecks")
                         Text("Prerequisites that are holding applicants back right now.", Modifier.padding(top = 4.dp, bottom = 10.dp), style = Type.Small, color = P.muted)

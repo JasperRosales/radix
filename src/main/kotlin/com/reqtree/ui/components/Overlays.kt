@@ -1,6 +1,7 @@
 package com.reqtree.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -67,7 +68,10 @@ fun Modal(visible: Boolean, onDismiss: () -> Unit, width: Dp = 480.dp, content: 
         ) {
             Column(
                 Modifier
-                    .animateEnterExit(enter = scaleIn(Motion.settle(), initialScale = 0.94f), exit = scaleOut(Motion.exit(), targetScale = 0.97f))
+                    .animateEnterExit(
+                        enter = scaleIn(Motion.glide(560), initialScale = 0.94f) + slideInVertically(Motion.glide(620)) { it / 14 },
+                        exit = scaleOut(Motion.exit(180), targetScale = 0.97f) + fadeOut(Motion.exit(160)),
+                    )
                     .padding(24.dp)
                     .widthIn(max = width).fillMaxWidth()
                     .shadow(24.dp, RoundedCornerShape(20.dp), clip = false)
@@ -93,7 +97,7 @@ fun SideSheet(visible: Boolean, onDismiss: () -> Unit, width: Dp = 500.dp, conte
             Column(
                 Modifier
                     .animateEnterExit(
-                        enter = slideInHorizontally(Motion.enter(Motion.MEDIUM)) { it / 2 },
+                        enter = slideInHorizontally(Motion.glide(640)) { it / 2 } + fadeIn(Motion.glide(400)),
                         exit = slideOutHorizontally(Motion.exit()) { it / 3 },
                     )
                     .width(width).fillMaxHeight()
@@ -150,15 +154,23 @@ fun ToastHost(toaster: Toaster, modifier: Modifier = Modifier) {
 @Composable
 private fun ToastCard(toast: Toast, toaster: Toaster) {
     val state = remember { MutableTransitionState(false).apply { targetState = true } }
+    val close = { state.targetState = false }
     if (!AppDispatchers.preview) {
-        LaunchedEffect(toast.id) { delay(if (toast.file != null) 8000 else 4500); toaster.dismiss(toast) }
+        LaunchedEffect(toast.id) { delay(if (toast.file != null) 8000 else 4500); close() }
     }
+    // Remove it only once it has finished sliding away.
+    LaunchedEffect(state.currentState, state.isIdle) { if (!state.targetState && state.isIdle) toaster.dismiss(toast) }
     val (icon, color) = when (toast.kind) {
         ToastKind.SUCCESS -> Icons.Rounded.CheckCircle to P.done
         ToastKind.ERROR -> Icons.Rounded.ErrorOutline to P.blocked
         ToastKind.INFO -> Icons.Rounded.Info to P.guilloche
     }
-    AnimatedVisibility(state, enter = slideInVertically(Motion.settle()) { it } + fadeIn()) {
+    AnimatedVisibility(
+        state,
+        enter = slideInHorizontally(Motion.glide(620)) { it / 3 } + fadeIn(Motion.glide(420)) + scaleIn(Motion.glide(620), initialScale = 0.96f),
+        exit = slideOutHorizontally(Motion.glide(420, easing = Motion.Silk)) { it / 2 } + fadeOut(Motion.exit(260)) +
+            shrinkVertically(Motion.glide(420, 120, Motion.Silk)),
+    ) {
         Row(
             Modifier.widthIn(max = 440.dp)
                 .shadow(14.dp, RoundedCornerShape(14.dp), clip = false)
@@ -174,9 +186,10 @@ private fun ToastCard(toast: Toast, toaster: Toaster) {
                 LinkText("Open", {
                     runCatching { if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(file) }
                         .onFailure { toaster.error("Couldn't open the file. It's saved at ${file.absolutePath}") }
+                    close()
                 }, color = P.kraft)
             }
-            IconAction(Icons.Rounded.Close, "Dismiss", { toaster.dismiss(toast) }, tint = P.faint, size = 30)
+            IconAction(Icons.Rounded.Close, "Dismiss", { close() }, tint = P.faint, size = 30)
         }
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.reqtree.service.DayCount
 import com.reqtree.ui.core.Format
+import com.reqtree.ui.core.animateFromZero
 import com.reqtree.ui.theme.Motion
 import com.reqtree.ui.theme.P
 import com.reqtree.ui.theme.Type
@@ -70,7 +71,7 @@ fun BarList(rows: List<Pair<String, Int>>, unit: String, modifier: Modifier = Mo
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         rows.forEachIndexed { i, (label, value) ->
             var hover by remember { mutableStateOf(false) }
-            val f by animateFloatAsState(value / max.toFloat(), tween(800, delayMillis = i * 40, easing = Motion.Emphasized))
+            val f = animateFromZero(value / max.toFloat(), 1100, 120 + i * 70)
             Row(
                 Modifier.fillMaxWidth().onPointerEvent(PointerEventType.Enter) { hover = true }.onPointerEvent(PointerEventType.Exit) { hover = false }
                     .then(if (onClick != null) Modifier.androidxClickable { onClick(i) } else Modifier),
@@ -98,7 +99,7 @@ fun DayColumns(days: List<DayCount>, value: (DayCount) -> Int, unit: String, mod
     val measurer = rememberTextMeasurer()
     var hover by remember { mutableStateOf<Int?>(null) }
     val max = days.maxOfOrNull(value)?.coerceAtLeast(1) ?: 1
-    val grow by animateFloatAsState(1f, tween(900, easing = Motion.Emphasized))
+    val grow = animateFromZero(1f, 1200, 100)
     val ink = P.ink; val muted = P.muted; val line = P.line; val sheet = P.sheet
     val labelStyle = Type.Tiny.copy(color = muted)
     Canvas(
@@ -116,7 +117,9 @@ fun DayColumns(days: List<DayCount>, value: (DayCount) -> Int, unit: String, mod
         drawLine(line, Offset(0f, bottom), Offset(size.width, bottom), 1f)
         days.forEachIndexed { i, d ->
             val v = value(d)
-            val h = (bottom - 18.dp.toPx()) * v / max * grow
+            // Columns rise one after another, left to right.
+            val local = (grow * 1.7f - i.toFloat() / days.size.coerceAtLeast(1) * 0.7f).coerceIn(0f, 1f)
+            val h = (bottom - 18.dp.toPx()) * v / max * local
             val x = i * slot + (slot - barW) / 2
             val active = hover == null || hover == i
             if (v > 0) drawPath(barPath(x, bottom - h, barW, h, 4.dp.toPx(), false), color.copy(alpha = if (active) 0.9f else 0.35f))
@@ -146,7 +149,7 @@ data class MixPart(val label: String, val count: Int, val color: Color, val icon
 fun MixBar(parts: List<MixPart>, modifier: Modifier = Modifier) {
     val total = parts.sumOf { it.count }.coerceAtLeast(1)
     val sheet = P.sheet
-    val shares = parts.map { animateFloatAsState(it.count / total.toFloat(), tween(800, easing = Motion.Emphasized)).value }
+    val shares = parts.mapIndexed { i, p -> animateFromZero(p.count / total.toFloat(), 1100, 100 + i * 80) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Canvas(Modifier.fillMaxWidth().height(16.dp)) {
             var x = 0f

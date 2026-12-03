@@ -1,5 +1,7 @@
 package com.reqtree.app
 
+import com.reqtree.domain.model.Administrator
+import com.reqtree.service.DefaultAdministrator
 import com.reqtree.domain.engine.NodeStatus
 import com.reqtree.domain.model.ItemState
 import java.io.File
@@ -23,8 +25,8 @@ object SelfTest {
             AppContainer.open(dbFile, exports = { File(dir, "exports") }).use { app ->
                 check("database created at ${dbFile.absolutePath}", dbFile.exists())
                 check("catalog seeded", app.catalog.directory().size >= 10)
-                check("first launch asks for an administrator", app.auth.needsSetup())
-                app.auth.createFirstAdministrator("Self Test Admin", "selftest-admin", "selftest123", "selftest123")
+                val admin = app.auth.login(DefaultAdministrator.USERNAME, DefaultAdministrator.PASSWORD)
+                check("built-in administrator signs in", admin is Administrator)
                 val reg = app.auth.register("Juan Dela Cruz", "juan", null, "password123", "password123")
                 val user = app.auth.login("juan", "password123")
                 check("applicant signs in", user.id == reg.user.id)

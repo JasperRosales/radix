@@ -19,8 +19,15 @@ It prepares applicants; it does not submit applications, take payments or issue 
 Every push to `main` builds a Windows installer. Get the latest **RequirementTree-1.0.N.msi** from
 [Releases](../../releases/latest) and run it. It installs for the current user and upgrades earlier versions.
 
-On first launch you create the administrator account; there are no default passwords. Applicants register themselves.
-Data is kept in a SQLite database at `%APPDATA%\RequirementTree\requirement-tree.db`.
+Every new installation comes with one administrator account:
+
+| Username | Password | Email |
+| --- | --- | --- |
+| `Admin1101` | `Admin010101` | admin@gmail.com |
+
+These are public (they're in this README and the source), so sign in and change the password from **Account** before
+anyone else uses the computer. Applicants register themselves. Data is kept in a SQLite database at
+`%APPDATA%\RequirementTree\requirement-tree.db`.
 
 > The bundled directory is a starting point. Each service is marked **Not yet verified** until an administrator checks it
 > against the agency's official page in **Verification**. Fees and processing times are deliberately left out until
@@ -58,11 +65,25 @@ Set `REQTREE_HOME` to keep the database somewhere else, for example a scratch fo
 A packaged build can check itself: `RequirementTree --self-test result.txt` creates a database, seeds it, signs in,
 saves progress, writes a PDF and reopens the database, then writes PASS/FAIL lines to the file.
 
+## Motion
+
+The app opens on a splash: the logo's tree draws itself from the root up on a security-paper rosette, then lifts away
+into the sign-in screen while the database opens in the background. After that, motion stays quiet and purposeful:
+pages rise softly into place, figures count up and bars fill as they arrive, checking an item draws its tick and sends
+out a small ripple, and the requirement tree grows from the application outward. See [design](docs/design.md#motion).
+
+![Splash](docs/screenshots/splash.png)
+
 ## Built with
 
 Kotlin 2.1, Compose Multiplatform for Desktop 1.7 (Material 3), SQLite (xerial sqlite-jdbc), jBCrypt, Apache PDFBox,
 kotlinx-coroutines. Type is Source Serif 4 and Schibsted Grotesk, both under the SIL Open Font License (bundled in
-`src/main/resources/fonts`).
+`src/main/resources/fonts`). Logo, icons, charts and the guilloche patterns are drawn in code.
+
+## License
+
+[MIT](LICENSE). The bundled fonts, Source Serif 4 and Schibsted Grotesk, are under the SIL Open Font License; their
+license texts are in `src/main/resources/fonts`.
 
 ## Documentation
 

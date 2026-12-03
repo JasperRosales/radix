@@ -13,8 +13,8 @@ Decisions made up front:
 - **Layers**: domain (pure Kotlin, no UI or SQL) → data → services → UI, wired by hand in `AppContainer`.
 - **Honest data.** The app ships with a starter directory for five agencies, but government requirements change. Every
   seeded service starts as *Not yet verified*, fees and processing times are left out, and administrators get a
-  verification queue with a 180-day review cycle. There are no default accounts; the first launch creates the
-  administrator.
+  verification queue with a 180-day review cycle. At first there were no default accounts and the first launch
+  created the administrator; the second request replaced that with a built-in one (see section 11).
 - **Graph algorithms written here** rather than pulled from a library, because they are the subject of the project.
 
 ## 2. Domain model and dependency engine
@@ -104,3 +104,39 @@ Schema migration was tightened so the `user_version` bump commits in the same tr
 ## 10. Documentation and repository
 
 README, this folder, screenshots from the preview harness, and the public GitHub repository.
+
+## 11. Splash, motion and the built-in administrator
+
+The second request asked for a splash, more elegant animation throughout, a fixed administrator account and an MIT
+license.
+
+**Built-in administrator.** The first-launch "create an administrator" step was replaced by an account every new
+database gets: `Admin1101` / `Admin010101`, admin@gmail.com (`DefaultAdministrator` in `AuthService.kt`).
+`AppContainer` calls `ensureDefaultAdministrator()` on open; it does nothing if any administrator exists, so upgrading
+an installation that already has one changes nothing. The setup mode left the sign-in form, the self-test now signs
+in with the built-in account (so CI checks it on the installed MSI), and a test checks it's created once only. The
+README says plainly that the password is public and should be changed from Account.
+
+**Splash.** `ui/splash/Splash.kt`, described in [design](design.md#splash). The database now opens on a background
+thread while the splash plays; `ui/Root.kt` switches splash → app (or a startup error) with a cross-fade. The first
+version drew the rosette straight through the logo; a navy seal under the mark fixed it. The rosette's paths are now
+cached per size (`drawWithCache`), so the animation only redraws.
+
+**Motion pass.** The old single easing curve made everything feel the same speed. It became three named curves and
+four durations, plus `Entrance.kt` (`reveal`, `hoverLift`, `animateFromZero`). Findings worth keeping:
+
+- `animateFloatAsState` starts at its target on first composition, so rings, counters and bars had never actually
+  animated when a page opened, only when a value changed afterwards. `animateFromZero` fixes that.
+- Entrances read their `Animatable` inside `graphicsLayer`, so a stagger of a dozen cards doesn't recompose them.
+- The checklist tick (`InkCheck`) only ripples on a change from unfilled to filled, so opening a folder with ticked
+  items stays calm.
+- Toasts used to disappear the instant they were dismissed; they now animate out and are removed once idle.
+
+The preview harness gained `splash-*` frames and two mid-arrival frames (`home-arriving`, `dashboard-arriving`) to
+check that motion is really happening rather than snapping to the end.
+
+**Elegance.** Panels lost their hard outline for a soft sheet shadow; the tilted status stamp in lists became a
+quiet tag; the sign-in hero now clips its rosettes and narrows its disclaimer.
+
+**License.** MIT, `LICENSE` at the root. The bundled fonts keep their own OFL licenses.
+

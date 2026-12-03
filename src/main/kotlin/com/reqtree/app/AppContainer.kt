@@ -51,6 +51,8 @@ class AppContainer(
     val reports = ReportService(preparations, analytics, catalog, clock, exports)
     val activity = activityRepo
 
+    init { auth.ensureDefaultAdministrator() }
+
     override fun close() = db.close()
 
     companion object {

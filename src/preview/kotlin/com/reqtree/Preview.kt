@@ -45,15 +45,17 @@ fun main(args: Array<String>) {
     val umid = c.catalog.directory().first { it.service.name.startsWith("UMID") }.service.id
     val sssNumber = c.catalog.requirements().values.first { it.name == "SS number" }.id
 
-    fun shot(name: String, user: com.reqtree.domain.model.User?, route: Route? = null, dark: Boolean = false, setup: (AppState) -> Unit = {}) {
+    fun shot(name: String, user: com.reqtree.domain.model.User?, route: Route? = null, dark: Boolean = false, millis: Int = 2400, setup: (AppState) -> Unit = {}) {
         val app = AppState(c)
         app.dark = dark
         user?.let(app::signIn)
         route?.let { app.nav.go(it) }
         setup(app)
-        render(name) { App(app) }
+        render(name, millis = millis) { App(app) }
     }
 
+    // The splash at four moments: rosette inking in, tree growing, name settling, complete.
+    listOf(500, 950, 1500, 2600).forEach { ms -> render("splash-$ms", millis = ms) { com.reqtree.ui.splash.Splash(ready = true) {} } }
     shot("signin", null)
     shot("home", cast.applicant)
     shot("home-dark", cast.applicant, dark = true)
@@ -69,6 +71,9 @@ fun main(args: Array<String>) {
     shot("account", cast.applicant, Route.Account)
     shot("dashboard", cast.admin)
     shot("dashboard-dark", cast.admin, dark = true)
+    // Mid-arrival frames, to check the entrance choreography (figures counting, columns rising, cards settling).
+    shot("home-arriving", cast.applicant, millis = 420)
+    shot("dashboard-arriving", cast.admin, millis = 650)
     shot("services", cast.admin, Route.Services)
     shot("editor", cast.admin, Route.EditService(umid))
     shot("requirements", cast.admin, Route.Requirements(sssNumber))

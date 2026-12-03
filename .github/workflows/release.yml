@@ -74,13 +74,14 @@ jobs:
           target_commitish: ${{ github.sha }}
           body: |
             Windows installer built from ${{ github.sha }}. Before publishing, CI installed this MSI and ran the
-            installed app's self-test: it created a SQLite database, seeded the directory, signed in, saved progress,
-            wrote a PDF and reopened the database.
+            installed app's self-test: it created a SQLite database, seeded the directory, signed in as the
+            administrator and as an applicant, saved progress, wrote a PDF and reopened the database.
 
             Download **RequirementTree-${{ env.APP_VERSION }}.msi** below and run it. It installs for the current user
             and upgrades any earlier version. Your data stays in `%APPDATA%\RequirementTree\requirement-tree.db`.
             If Windows says the publisher is unknown, choose More info, then Run anyway.
 
-            On first launch you create the administrator account. The seeded requirements are a starting point marked
-            "Not yet verified": an administrator should check them against each agency's official page.
+            Sign in as the built-in administrator (see the README) and change its password from Account. The seeded
+            requirements are a starting point marked "Not yet verified": an administrator should check them against
+            each agency's official page.
           files: build/compose/binaries/main/msi/*.msi

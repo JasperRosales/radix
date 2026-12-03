@@ -4,8 +4,10 @@ import com.reqtree.app.AppContainer
 import com.reqtree.data.db.AppPaths
 import com.reqtree.domain.engine.NodeStatus
 import com.reqtree.domain.model.ItemState
+import com.reqtree.domain.model.Role
 import com.reqtree.domain.model.User
 import com.reqtree.service.Clock
+import com.reqtree.service.DefaultAdministrator
 import com.reqtree.service.MutableClock
 import java.util.concurrent.TimeUnit
 
@@ -20,14 +22,14 @@ object DemoData {
     private val HOUR = TimeUnit.HOURS.toMillis(1)
 
     fun populate(c: AppContainer, clock: MutableClock, end: Long = System.currentTimeMillis()): Cast {
-        check(c.auth.needsSetup()) { "This database already has accounts. Demo data is only added to an empty one." }
+        check(c.auth.allUsers(defaultAdmin(c)).none { it.role == Role.APPLICANT }) { "This database already has applicants. Demo data is only added to a new one." }
         clock.time = end - TimeUnit.DAYS.toMillis(18)
         val tick = { hours: Int -> clock.time += hours * HOUR }
         val reqs = c.catalog.requirements().values
         fun req(name: String) = reqs.first { it.name.startsWith(name) }.id
         fun svc(name: String) = c.catalog.directory().first { it.service.name.startsWith(name) }.service.id
 
-        val admin = c.auth.createFirstAdministrator("Maria Santos", "admin", PASSWORD, PASSWORD).user
+        val admin = defaultAdmin(c)
         tick(3)
         listOf("SS number registration", "NBI clearance", "PhilHealth member registration", "Pag-IBIG membership registration").forEach {
             c.serviceAdmin.verify(admin, svc(it), "Matched the requirements on the agency's official page."); tick(1)
@@ -77,6 +79,8 @@ object DemoData {
         return Cast(admin, juan, umid)
     }
 
+    private fun defaultAdmin(c: AppContainer) = c.auth.login(DefaultAdministrator.USERNAME, DefaultAdministrator.PASSWORD)
+
     /** Marks whatever is next until the folder is ready, a little at a time. */
     private fun completeAll(c: AppContainer, user: User, folder: Long, clock: MutableClock) {
         repeat(30) {
@@ -93,7 +97,7 @@ fun main() {
     val clock = MutableClock(Clock.system.now())
     AppContainer.open(AppPaths.database, clock).use { c ->
         runCatching { DemoData.populate(c, clock) }
-            .onSuccess { println("Demo data added to ${AppPaths.database}. Sign in as admin, juan, ana, paolo or liza with password ${DemoData.PASSWORD}.") }
+            .onSuccess { println("Demo data added to ${AppPaths.database}. Applicants juan, ana, paolo and liza use password ${DemoData.PASSWORD}; the administrator is ${DefaultAdministrator.USERNAME}.") }
             .onFailure { println(it.message) }
     }
 }
