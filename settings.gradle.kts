@@ -4,4 +4,4 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "requirement-tree"
+rootProject.name = "radix"

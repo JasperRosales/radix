@@ -1,6 +1,6 @@
 # Development history
 
-How Requirement Tree was built, in order (December 2026).
+How Radix, first called Requirement Tree, was built, in order (December 2026).
 
 ## 1. Reading the proposal and deciding the shape
 
@@ -140,3 +140,60 @@ quiet tag; the sign-in hero now clips its rosettes and narrows its disclaimer.
 
 **License.** MIT, `LICENSE` at the root. The bundled fonts keep their own OFL licenses.
 
+## 12. Radix: the rename and the panel's questions
+
+The third request renamed the app **Radix** and asked for answers to ten questions the capstone panel raised (accuracy,
+outdated information, scope, how the order is decided, alternatives, conditions, shared requirements, security,
+administrator control, evaluation). [Proposal traceability](proposal-traceability.md#panel-questions) maps each one to
+what was built.
+
+**Rename without stranding anyone.** The package moved from `com.reqtree` to `com.radix`, and the window, splash, PDFs,
+MSI (`Radix-1.0.N.msi`, `Radix.exe`) and docs followed. Three things keep existing installations working:
+the MSI keeps Requirement Tree's `upgradeUuid`, so it replaces the old app; `AppPaths.adoptLegacyDatabase` copies an
+old `requirement-tree.db` (with its WAL files) to the new `radix.db` location on first start; and `REQTREE_HOME` is still
+honoured. The upgrade was tested for real: the previous commit was checked out into a temporary worktree, filled with
+demo data, and the resulting database opened by Radix. That test found the one gap: upgraded databases had no
+responsible administrator for any service (only new databases got one), so migration 2 now assigns the first active
+administrator.
+
+**Migration 2.** Everything new is one migration (see [database](database.md#migrations)). SQLite only allows
+`ALTER TABLE … ADD COLUMN … REFERENCES` with a NULL default, so the new foreign-key columns are nullable. The starter
+catalog's conditions are tagged with their questions in the same migration, so upgraded and new databases behave the
+same.
+
+**Accountability.** `ServiceDiff` compares a service before and after a save and writes readable lines ("Processing
+information now reads: …", "Responsible: Ana → Paolo") to `change_history`. The activity log became a SHA-256 hash
+chain. User ids are left out of the hash on purpose: deleting an account sets them to NULL, which would otherwise break
+the chain for everyone after. Entries written before the chain existed are sealed once on open. A chain without a key
+can be recomputed by someone with write access, so the administrator PDF prints the latest hash as an outside anchor,
+and the docs say so plainly.
+
+**Explaining the order.** Rather than describing the algorithm in general, the analyzer records each decision it makes
+(`Trace`), and `PlanExplainer` turns that into the five steps of **Why this order**. The first wording said "reached 6
+in total: 0 prerequisites" while the next step said "checked 2 prerequisite links" (the prerequisites were themselves
+asked for, so none were *new*); it now says "the 5 asked for, 0 more needed only as prerequisites". It also said "You
+have X" for something only marked to double-check; that now says so.
+
+**Situation answers.** Conditions used to be free text the applicant had to judge. Each conditional link can now name a
+question and the answers it applies to, and the analyzer decides from the applicant's answers. The activity log records
+that a question was answered, never the answer, because administrators read that log.
+
+**Privacy.** Account deletion first left evaluation answers behind (`ON DELETE SET NULL`), contradicting the deletion
+dialog. Since migration 2 hadn't shipped, it was changed to cascade. The database file is made owner-only on Linux and
+macOS; only the file, not its folder, because with `RADIX_HOME` the folder could be the user's home.
+
+**Evaluation.** The app measures ten acceptance criteria on its own data; tests add a property test on 200 random
+graphs and a 1,000-requirement performance test (13.5 ms at best on the development laptop). The questionnaire is in
+the app, but no user evaluation has been run yet, so [evaluation](evaluation.md) has a blank results template and the
+demo screenshots show "No responses yet" rather than invented numbers. The "median days to ready" criterion picked the
+upper middle value for even counts; it now averages the two.
+
+**A new mark.** The icon was a flat navy square with grey branches. It became a richer version of the same idea: a
+lit navy tile with growth rings around the root, branches shading from teal into green, glowing nodes, a fourth leaf
+for balance, and the root sealed in kraft like the agency seals. The icon generator used to redraw the mark with its
+own Skia code; now it renders `LogoGeometry.drawLogo` into a bitmap, the same function the sidebar, sign-in and splash
+use, so they can't drift apart. `./gradlew icons` also writes `build/icon-sizes.png`, every size enlarged, because the
+16 and 24 px icons are where a mark fails first; small sizes get a flat, bolder variant.
+
+47 tests pass, the self-test passes, and `./gradlew preview` renders 34 screens, including the new ones
+(`folder-why`, `folder-situation`, `folder-situation-why`, `service-history`, `evaluate`, `editor-home`).

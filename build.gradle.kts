@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-group = "com.reqtree"
+group = "com.radix"
 // CI passes -PappVersion=1.0.<run_number>; an MSI version must be MAJOR.MINOR.BUILD
 val appVersion: String = (findProperty("appVersion") as String?) ?: "1.0.0"
 version = appVersion
@@ -29,24 +29,25 @@ tasks.test { useJUnitPlatform() }
 
 compose.desktop {
     application {
-        mainClass = "com.reqtree.MainKt"
+        mainClass = "com.radix.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "RequirementTree"
+            packageName = "Radix"
             packageVersion = appVersion
-            description = "Requirement Tree: prepare Philippine government requirements in the right order"
-            vendor = "Requirement Tree"
+            description = "Radix: prepare Philippine government requirements in the right order"
+            vendor = "Radix"
             modules("java.instrument", "java.sql", "java.naming", "java.management", "jdk.unsupported")
             windows {
-                iconFile.set(project.file("packaging/requirement-tree.ico"))
-                menuGroup = "Requirement Tree"
+                iconFile.set(project.file("packaging/radix.ico"))
+                menuGroup = "Radix"
                 shortcut = true
                 menu = true
                 dirChooser = true
                 perUserInstall = true
+                // Kept from Requirement Tree so the Radix MSI upgrades (replaces) an installed Requirement Tree.
                 upgradeUuid = "8f3d2a61-4c7b-4e0a-9d51-6b2f0c1e7a93"
             }
-            linux { iconFile.set(project.file("src/main/resources/requirement-tree.png")) }
+            linux { iconFile.set(project.file("src/main/resources/radix.png")) }
         }
     }
 }
@@ -63,9 +64,9 @@ sourceSets {
 tasks.register<JavaExec>("preview") {
     group = "dev"
     classpath = sourceSets["preview"].runtimeClasspath
-    mainClass.set("com.reqtree.PreviewKt")
+    mainClass.set("com.radix.PreviewKt")
     args((project.findProperty("shots") as String?)?.split(",") ?: emptyList<String>())
-    environment("REQTREE_HOME", layout.buildDirectory.dir("preview-home").get().asFile.path)
+    environment("RADIX_HOME", layout.buildDirectory.dir("preview-home").get().asFile.path)
     jvmArgs("-Djava.awt.headless=true")
 }
 
@@ -73,7 +74,7 @@ tasks.register<JavaExec>("preview") {
 tasks.register<JavaExec>("icons") {
     group = "dev"
     classpath = sourceSets["preview"].runtimeClasspath
-    mainClass.set("com.reqtree.IconGenKt")
+    mainClass.set("com.radix.IconGenKt")
     workingDir = projectDir
     jvmArgs("-Djava.awt.headless=true")
 }
@@ -82,5 +83,5 @@ tasks.register<JavaExec>("icons") {
 tasks.register<JavaExec>("demoData") {
     group = "dev"
     classpath = sourceSets["preview"].runtimeClasspath
-    mainClass.set("com.reqtree.DemoDataKt")
+    mainClass.set("com.radix.DemoDataKt")
 }

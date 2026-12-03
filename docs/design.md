@@ -13,6 +13,12 @@ like a well-organised desk of documents:
   stamps it "Ready to apply" with a small spring "thump".
 - **Stamps.** Information status is a tilted ink stamp: Verified, Due for review, Not yet verified, Marked outdated.
 - **Seals.** Each agency gets a round dotted seal with its monogram, coloured from the agency's record.
+- **The mark.** A dependency tree growing up from a root: the root is the application, a paper disc sealed with a
+  double kraft rim; teal branches are prerequisites; green leaves are the first documents to get, and one kraft bud is an
+  accepted alternative. Branches thicken toward the root and shade from parent to child. On the app icon the tree sits
+  on a lit navy tile with fine growth rings spreading from the root, the guilloche again. `LogoGeometry.drawLogo` is
+  the only drawing of it: the sidebar, sign-in, splash and icon files (`./gradlew icons`) all use it, and below 48 px it
+  drops the rings and glows for a flatter, bolder version that survives a taskbar.
 
 Boldness is spent in one place, the requirement tree. Everything around it stays quiet: flat panels, one radius
 family, hairline dividers, no gradients or drop-shadow stacks.
@@ -77,7 +83,7 @@ The window opens on navy while the database is prepared off the UI thread (`Main
 2. A security-paper rosette inks itself in and starts a very slow turn.
 3. A navy seal with kraft rims settles into the middle (the one Bloom moment).
 4. The logo's tree draws itself on the seal: each branch traces from its parent, each node blooms with a halo.
-5. "Requirement Tree" arrives with its letter spacing tightening from wide to normal; the tagline follows.
+5. "Radix" arrives with its letter spacing tightening from wide to normal; the tagline follows.
 
 A kraft hairline at the bottom tracks the sequence. If the database is still busy at the end, the splash waits and
 says "Opening your records…"; once it's ready a click skips the rest. It then lifts away (fade with a slight scale up)

@@ -1,6 +1,6 @@
 name: Build Windows installer
 
-# Every push to main tests the app, builds RequirementTree-1.0.<run>.msi, installs it on the
+# Every push to main tests the app, builds Radix-1.0.<run>.msi, installs it on the
 # runner, proves the installed app can create and reopen its SQLite database, then publishes
 # the MSI as a GitHub release. Pushes that only touch docs don't build.
 on:
@@ -50,9 +50,9 @@ jobs:
           $log = Join-Path $env:RUNNER_TEMP "install.log"
           $install = Start-Process msiexec.exe -ArgumentList "/i", "`"$($msi.FullName)`"", "/qn", "/l*v", "`"$log`"" -Wait -PassThru
           if ($install.ExitCode -ne 0) { Get-Content $log -Tail 60; throw "MSI install failed with $($install.ExitCode)" }
-          $exe = Get-ChildItem -Path $env:LOCALAPPDATA, $env:ProgramFiles -Filter RequirementTree.exe -Recurse -Depth 3 -ErrorAction SilentlyContinue |
+          $exe = Get-ChildItem -Path $env:LOCALAPPDATA, $env:ProgramFiles -Filter Radix.exe -Recurse -Depth 3 -ErrorAction SilentlyContinue |
             Select-Object -First 1
-          if (-not $exe) { throw "RequirementTree.exe not found after install" }
+          if (-not $exe) { throw "Radix.exe not found after install" }
           Write-Host "Installed at $($exe.FullName)"
           $result = Join-Path $env:RUNNER_TEMP "selftest.txt"
           $run = Start-Process $exe.FullName -ArgumentList "--self-test", "`"$result`"" -Wait -PassThru
@@ -63,22 +63,24 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: RequirementTree-${{ env.APP_VERSION }}
+          name: Radix-${{ env.APP_VERSION }}
           path: build/compose/binaries/main/msi/*.msi
 
       - name: Publish release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.APP_VERSION }}
-          name: Requirement Tree ${{ env.APP_VERSION }}
+          name: Radix ${{ env.APP_VERSION }}
           target_commitish: ${{ github.sha }}
           body: |
             Windows installer built from ${{ github.sha }}. Before publishing, CI installed this MSI and ran the
             installed app's self-test: it created a SQLite database, seeded the directory, signed in as the
-            administrator and as an applicant, saved progress, wrote a PDF and reopened the database.
+            administrator and as an applicant, saved progress, explained the preparation order, wrote a PDF,
+            reopened the database and checked the activity log's hash chain.
 
-            Download **RequirementTree-${{ env.APP_VERSION }}.msi** below and run it. It installs for the current user
-            and upgrades any earlier version. Your data stays in `%APPDATA%\RequirementTree\requirement-tree.db`.
+            Download **Radix-${{ env.APP_VERSION }}.msi** below and run it. It installs for the current user
+            and upgrades any earlier version, including Requirement Tree (the app's earlier name). Your data stays in
+            `%APPDATA%\Radix\radix.db`; a Requirement Tree database is copied there the first time Radix starts.
             If Windows says the publisher is unknown, choose More info, then Run anyway.
 
             Sign in as the built-in administrator (see the README) and change its password from Account. The seeded
